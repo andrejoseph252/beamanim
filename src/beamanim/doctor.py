@@ -139,15 +139,23 @@ def check_project(r: Report, p: Project | None):
 
 
 def check_deep(r: Report, p: Project | None):
-    """Render one formula exactly the way the scenes do (Manim's TeX -> SVG)."""
+    """Render one formula exactly the way the scenes do (Manim's TeX -> SVG), with the
+    project's macros and theme, in a scratch folder."""
     print("Manim LaTeX round trip")
-    code = ("import beamanim\n"
+    code = ("import os\n"
+            "os.makedirs(os.path.join('media', 'Tex'), exist_ok=True)\n"  # Manim < 0.20
+            "import beamanim.scene\n"
             "from manim import MathTex\n"
             "m = MathTex(r'\\int_0^1 x^2\\,dx = \\frac{1}{3}', font_size=40)\n"
             "print('glyphs', len(m.submobjects[0]))\n")
+    env = None
+    if p is not None:
+        from . import theme
+        from .build import manim_env, render_context
+        env = manim_env(p, render_context(p, {"h_pt": 200.0}, theme.read(p.theme_file)))
     with tempfile.TemporaryDirectory() as tmp:
         try:
-            out = subprocess.run([sys.executable, "-c", code], cwd=p.root if p else tmp,
+            out = subprocess.run([sys.executable, "-c", code], cwd=tmp, env=env,
                                  capture_output=True, text=True, timeout=180)
         except subprocess.TimeoutExpired:
             r.bad("MathTex", "timed out after 180 s")
