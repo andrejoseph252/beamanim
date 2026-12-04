@@ -1,0 +1,80 @@
+% beamanim-sansmath.sty -- maths in the sans-serif text font, the way Beamer's
+% default font theme sets it (digits, Latin letters, operators like \sin, \mathbf).
+% beamanim loads it into Manim's formulas when the deck's maths is sans serif, so
+% labels in an animation match the formulas on the slide.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamanim-sansmath}[2026/12/05 v0.1 beamanim]
+\AtBeginDocument{%
+  \SetSymbolFont{operators}{normal}{OT1}{\sfdefault}{\mddefault}{n}%
+  \SetSymbolFont{operators}{bold}{OT1}{\sfdefault}{\bfdefault}{n}%
+  \DeclareSymbolFont{beamanimdigits}{\encodingdefault}{\sfdefault}{\mddefault}{n}%
+  \DeclareSymbolFont{beamanimletters}{\encodingdefault}{\sfdefault}{\mddefault}{it}%
+  \SetSymbolFont{beamanimdigits}{bold}{\encodingdefault}{\sfdefault}{\bfdefault}{n}%
+  \SetSymbolFont{beamanimletters}{bold}{\encodingdefault}{\sfdefault}{\bfdefault}{it}%
+  \DeclareMathAlphabet{\mathbf}{\encodingdefault}{\sfdefault}{\bfdefault}{n}%
+  \DeclareMathAlphabet{\mathit}{\encodingdefault}{\sfdefault}{\mddefault}{it}%
+  \DeclareMathAlphabet{\mathsf}{\encodingdefault}{\sfdefault}{\mddefault}{n}%
+  \DeclareMathSymbol{0}\mathalpha{beamanimdigits}{"30}%
+  \DeclareMathSymbol{1}\mathalpha{beamanimdigits}{"31}%
+  \DeclareMathSymbol{2}\mathalpha{beamanimdigits}{"32}%
+  \DeclareMathSymbol{3}\mathalpha{beamanimdigits}{"33}%
+  \DeclareMathSymbol{4}\mathalpha{beamanimdigits}{"34}%
+  \DeclareMathSymbol{5}\mathalpha{beamanimdigits}{"35}%
+  \DeclareMathSymbol{6}\mathalpha{beamanimdigits}{"36}%
+  \DeclareMathSymbol{7}\mathalpha{beamanimdigits}{"37}%
+  \DeclareMathSymbol{8}\mathalpha{beamanimdigits}{"38}%
+  \DeclareMathSymbol{9}\mathalpha{beamanimdigits}{"39}%
+  \DeclareMathSymbol{A}\mathalpha{beamanimletters}{"41}%
+  \DeclareMathSymbol{B}\mathalpha{beamanimletters}{"42}%
+  \DeclareMathSymbol{C}\mathalpha{beamanimletters}{"43}%
+  \DeclareMathSymbol{D}\mathalpha{beamanimletters}{"44}%
+  \DeclareMathSymbol{E}\mathalpha{beamanimletters}{"45}%
+  \DeclareMathSymbol{F}\mathalpha{beamanimletters}{"46}%
+  \DeclareMathSymbol{G}\mathalpha{beamanimletters}{"47}%
+  \DeclareMathSymbol{H}\mathalpha{beamanimletters}{"48}%
+  \DeclareMathSymbol{I}\mathalpha{beamanimletters}{"49}%
+  \DeclareMathSymbol{J}\mathalpha{beamanimletters}{"4A}%
+  \DeclareMathSymbol{K}\mathalpha{beamanimletters}{"4B}%
+  \DeclareMathSymbol{L}\mathalpha{beamanimletters}{"4C}%
+  \DeclareMathSymbol{M}\mathalpha{beamanimletters}{"4D}%
+  \DeclareMathSymbol{N}\mathalpha{beamanimletters}{"4E}%
+  \DeclareMathSymbol{O}\mathalpha{beamanimletters}{"4F}%
+  \DeclareMathSymbol{P}\mathalpha{beamanimletters}{"50}%
+  \DeclareMathSymbol{Q}\mathalpha{beamanimletters}{"51}%
+  \DeclareMathSymbol{R}\mathalpha{beamanimletters}{"52}%
+  \DeclareMathSymbol{S}\mathalpha{beamanimletters}{"53}%
+  \DeclareMathSymbol{T}\mathalpha{beamanimletters}{"54}%
+  \DeclareMathSymbol{U}\mathalpha{beamanimletters}{"55}%
+  \DeclareMathSymbol{V}\mathalpha{beamanimletters}{"56}%
+  \DeclareMathSymbol{W}\mathalpha{beamanimletters}{"57}%
+  \DeclareMathSymbol{X}\mathalpha{beamanimletters}{"58}%
+  \DeclareMathSymbol{Y}\mathalpha{beamanimletters}{"59}%
+  \DeclareMathSymbol{Z}\mathalpha{beamanimletters}{"5A}%
+  \DeclareMathSymbol{a}\mathalpha{beamanimletters}{"61}%
+  \DeclareMathSymbol{b}\mathalpha{beamanimletters}{"62}%
+  \DeclareMathSymbol{c}\mathalpha{beamanimletters}{"63}%
+  \DeclareMathSymbol{d}\mathalpha{beamanimletters}{"64}%
+  \DeclareMathSymbol{e}\mathalpha{beamanimletters}{"65}%
+  \DeclareMathSymbol{f}\mathalpha{beamanimletters}{"66}%
+  \DeclareMathSymbol{g}\mathalpha{beamanimletters}{"67}%
+  \DeclareMathSymbol{h}\mathalpha{beamanimletters}{"68}%
+  \DeclareMathSymbol{i}\mathalpha{beamanimletters}{"69}%
+  \DeclareMathSymbol{j}\mathalpha{beamanimletters}{"6A}%
+  \DeclareMathSymbol{k}\mathalpha{beamanimletters}{"6B}%
+  \DeclareMathSymbol{l}\mathalpha{beamanimletters}{"6C}%
+  \DeclareMathSymbol{m}\mathalpha{beamanimletters}{"6D}%
+  \DeclareMathSymbol{n}\mathalpha{beamanimletters}{"6E}%
+  \DeclareMathSymbol{o}\mathalpha{beamanimletters}{"6F}%
+  \DeclareMathSymbol{p}\mathalpha{beamanimletters}{"70}%
+  \DeclareMathSymbol{q}\mathalpha{beamanimletters}{"71}%
+  \DeclareMathSymbol{r}\mathalpha{beamanimletters}{"72}%
+  \DeclareMathSymbol{s}\mathalpha{beamanimletters}{"73}%
+  \DeclareMathSymbol{t}\mathalpha{beamanimletters}{"74}%
+  \DeclareMathSymbol{u}\mathalpha{beamanimletters}{"75}%
+  \DeclareMathSymbol{v}\mathalpha{beamanimletters}{"76}%
+  \DeclareMathSymbol{w}\mathalpha{beamanimletters}{"77}%
+  \DeclareMathSymbol{x}\mathalpha{beamanimletters}{"78}%
+  \DeclareMathSymbol{y}\mathalpha{beamanimletters}{"79}%
+  \DeclareMathSymbol{z}\mathalpha{beamanimletters}{"7A}%
+}
+\endinput

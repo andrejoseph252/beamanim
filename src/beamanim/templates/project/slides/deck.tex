@@ -1,0 +1,48 @@
+\documentclass[aspectratio=169]{beamer}
+\usetheme{Madrid}                 % try \usecolortheme{beaver}: the animations follow
+\usepackage{manimslide}           % provided by beamanim
+\input{macros.tex}
+
+\title{A beamanim deck}
+\author{Your name}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% An animated frame: the scene RiemannSum has 3 steps, so this frame has 3
+% overlays. Overlay k shows the end of step k (in the PDF), and plays step k
+% (in the presenter). Captions are ordinary overlays.
+\begin{frame}{Riemann sums}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.36\textwidth}
+      \begin{overprint}
+        \onslide<1>
+          A function $f$ on $[0, 1]$.
+        \onslide<2>
+          Approximate the area under it by $n = 4$ rectangles:
+          \[ \sum_{i=1}^{n} f(x_i)\,\Delta x. \]
+        \onslide<3>
+          As $n \to \infty$ the sum converges to
+          \[ \int_0^1 f(x) \dd x. \]
+      \end{overprint}
+    \end{column}
+    \begin{column}{0.62\textwidth}
+      \manimslide[height=0.78\textheight]{RiemannSum}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{How it works}
+  \begin{itemize}
+    \item Each \texttt{self.next\_slide()} in a scene ends a step; step $k$ is overlay $k$.
+    \item In the PDF, overlay $k$ shows the last frame of step $k$.
+    \item In the presenter, advancing onto overlay $k$ plays step $k$ in place.
+    \item Text stays in \LaTeX: rewording never re-renders an animation.
+  \end{itemize}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,9 @@
+.git
+.github
+.venv
+build
+dist
+docs/*.gif
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache

@@ -1,0 +1,132 @@
+% manimslide.sty -- put a Manim animation in a Beamer frame, one overlay per step.
+% Part of beamanim (https://pypi.org/project/beamanim). `beamanim build` puts this
+% file on the TeX search path; you do not need a copy next to your deck.
+%
+%   \manimslide{SceneName}
+%   \manimslide[width=0.6\linewidth, height=0.7\textheight]{SceneName}
+%
+% Works with pdflatex, lualatex and xelatex.
+% Defaults: width=\linewidth, height=0.8\textheight. The scene is RENDERED at
+% exactly this box's aspect ratio, so it fills the box with no letterboxing.
+%
+% Steps = overlays. A scene with N steps (N-1 calls of self.next_slide()) makes
+% the frame have (at least) N overlays, and overlay k shows the final picture
+% of step k. Put per-step text in the frame with ordinary overlay commands,
+% e.g. \only<3>{...}, \item<2->, or an overprint environment. If the frame has
+% more overlays than steps, the last step stays on screen.
+%
+% What it records, for beamanim:
+%   \jobname.manim    every use: scene, step, page, position and size of the box
+%   \jobname.mstheme  the Beamer theme's colours, text and maths font family and size, so
+%                     the animations can match the slides
+% Stills are read from \manimslidedir (beamanim sets it; to compile by hand,
+% put \providecommand\manimslidedir{../build/stills/} before \usepackage).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{manimslide}[2026/12/04 v0.1 beamanim]
+\RequirePackage{graphicx}
+\RequirePackage{keyval}
+
+% Page positions: pdfTeX and XeTeX call the primitives \pdfsavepos/\pdflastxpos,
+% LuaTeX calls them \savepos/\lastxpos. Use whichever this engine has.
+\ifdefined\pdfsavepos
+  \let\manimslide@savepos\pdfsavepos
+  \let\manimslide@lastxpos\pdflastxpos
+  \let\manimslide@lastypos\pdflastypos
+\else\ifdefined\savepos
+  \let\manimslide@savepos\savepos
+  \let\manimslide@lastxpos\lastxpos
+  \let\manimslide@lastypos\lastypos
+\else
+  \PackageError{manimslide}{This TeX engine cannot record page positions}%
+    {Use pdflatex, lualatex or xelatex.}
+\fi\fi
+
+\providecommand\manimslidedir{build/stills/}
+\newwrite\manimslide@out
+\AtBeginDocument{\immediate\openout\manimslide@out=\jobname.manim\relax}
+
+% ---- the theme, written once the preamble (and so the theme) is complete
+\newwrite\manimslide@theme
+\def\manimslide@color#1#2#3{% key, beamer colour, fg|bg
+  \begingroup
+    \usebeamercolor{#2}%
+    \extractcolorspec{#3}\manimslide@spec
+    \expandafter\convertcolorspec\manimslide@spec{HTML}\manimslide@hex
+    \immediate\write\manimslide@theme{#1 \manimslide@hex}%
+  \endgroup}
+\AtBeginDocument{%
+  \immediate\openout\manimslide@theme=\jobname.mstheme\relax
+  \ifdefined\usebeamercolor
+    \manimslide@color{text}{normal text}{fg}%
+    \manimslide@color{background}{background canvas}{bg}%
+    \manimslide@color{structure}{structure}{fg}%
+    \manimslide@color{alert}{alerted text}{fg}%
+    \manimslide@color{example}{example text}{fg}%
+    \manimslide@color{title}{frametitle}{fg}%
+    \manimslide@color{block}{block title}{bg}%
+  \fi
+  \edef\manimslide@fam{\familydefault}\edef\manimslide@sf{\sfdefault}%
+  \edef\manimslide@tt{\ttdefault}%
+  \immediate\write\manimslide@theme{family
+    \ifx\manimslide@fam\manimslide@sf sf\else\ifx\manimslide@fam\manimslide@tt tt\else
+    rm\fi\fi}%
+  \expandafter\ifx\csname ifbeamer@sansmath\endcsname\iftrue
+    \def\manimslide@math{sf}\else\def\manimslide@math{rm}\fi
+  \immediate\write\manimslide@theme{math \manimslide@math}%
+  \immediate\write\manimslide@theme{size \csname f@size\endcsname}%
+  \immediate\closeout\manimslide@theme}
+
+\newlength\manimslide@w
+\newlength\manimslide@h
+\define@key{manimslide}{width}{\setlength\manimslide@w{#1}}
+\define@key{manimslide}{height}{\setlength\manimslide@h{#1}}
+
+% <stills>/<Scene>.steps contains \manimslidesteps{N}
+\newcommand{\manimslidesteps}[1]{\def\manimslide@n{#1}}
+
+\newsavebox\manimslide@box
+\newcount\manimslide@k
+
+\newcommand{\manimslide}[2][]{%
+  \setlength\manimslide@w{\linewidth}%
+  \setlength\manimslide@h{0.8\textheight}%
+  \setkeys{manimslide}{#1}%
+  % ---- how many steps? (1 until the scene has been rendered)
+  \def\manimslide@n{1}%
+  \InputIfFileExists{\manimslidedir#2.steps}{}{}%
+  % force the frame to have at least N overlays
+  \edef\manimslide@tmp{\noexpand\only<\manimslide@n>{}}\manimslide@tmp
+  % ---- which step is this overlay?  k = min(overlay, N)
+  \manimslide@k=\beamer@slideinframe\relax
+  \ifnum\manimslide@k>\manimslide@n\relax \manimslide@k=\manimslide@n\relax\fi
+  % ---- the picture: final frame of step k, at exactly w x h
+  \IfFileExists{\manimslidedir#2-\the\manimslide@k.png}{%
+    \sbox\manimslide@box{\includegraphics[width=\manimslide@w,height=\manimslide@h]%
+      {\manimslidedir#2-\the\manimslide@k.png}}%
+  }{%
+    \sbox\manimslide@box{\setlength\fboxsep{0pt}\fcolorbox{gray}{white}{%
+      \parbox[c][\dimexpr\manimslide@h-0.8pt][c]{\dimexpr\manimslide@w-0.8pt}{%
+        \centering\ttfamily\small Manim scene `#2' not rendered yet}}}%
+  }%
+  % exactly w x h either way (graphicx and \fcolorbox round differently by a
+  % few sp), so the recorded box -- and the render it implies -- never changes
+  % once the still replaces the placeholder
+  \wd\manimslide@box=\manimslide@w
+  \ht\manimslide@box=\manimslide@h
+  \dp\manimslide@box=\z@
+  % ---- record it: scene step page x y w h paperw paperh  (positions in sp)
+  \edef\manimslide@dims{\number\wd\manimslide@box\space
+    \number\dimexpr\ht\manimslide@box+\dp\manimslide@box\relax\space
+    \number\paperwidth\space\number\paperheight}%
+  \begingroup\centering
+    \leavevmode\manimslide@savepos
+    \edef\manimslide@tmp{\noexpand\write\manimslide@out{#2 \the\manimslide@k\space
+      \noexpand\thepage\space
+      \noexpand\the\noexpand\manimslide@lastxpos\space
+      \noexpand\the\noexpand\manimslide@lastypos\space
+      \manimslide@dims}}%
+    \manimslide@tmp
+    \raisebox{\dp\manimslide@box}{\usebox\manimslide@box}\par
+  \endgroup
+}
+\endinput

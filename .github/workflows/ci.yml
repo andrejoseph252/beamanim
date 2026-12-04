@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff
+      - run: ruff check .
+
+  linux:
+    name: Linux, Python ${{ matrix.python }} (full, with TeX Live)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+            texlive-fonts-recommended texlive-lang-english texlive-luatex texlive-xetex \
+            dvisvgm ffmpeg poppler-utils libcairo2-dev libpango1.0-dev pkg-config
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev]"
+      - run: beamanim doctor --deep
+      - run: pytest -v
+
+  other-os:
+    name: ${{ matrix.os }} (no TeX)
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: cairo and pango (macOS)
+        if: runner.os == 'macOS'
+        run: brew install cairo pango pkgconf
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: beamanim --version
+      - run: pytest -v -m "not slow"
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t beamanim .
+      - name: Build the starter project inside the image
+        run: |
+          mkdir talk
+          docker run --rm -v "$PWD/talk":/talk --user "$(id -u):$(id -g)" beamanim init .
+          docker run --rm -v "$PWD/talk":/talk --user "$(id -u):$(id -g)" beamanim build --draft
+          docker run --rm -v "$PWD/talk":/talk --user "$(id -u):$(id -g)" beamanim check

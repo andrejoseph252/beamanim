@@ -1,0 +1,15 @@
+# beamanim project settings. Paths are relative to this file.
+deck = "slides/deck.tex"          # the Beamer document
+animations = "animations"         # Manim scenes: any *.py file in here
+build = "build"                   # everything generated (safe to delete)
+macros = ["slides/macros.tex"]    # notation shared by the slides and Manim's formulas
+engine = "pdflatex"               # or "lualatex", "xelatex"
+
+[manim]
+preamble = ""                     # extra LaTeX for Manim's formulas only
+fps = 30
+draft_height = 480                # `beamanim watch` / `build --draft`
+full_height = 1080                # `beamanim build`
+
+[present]
+port = 8765

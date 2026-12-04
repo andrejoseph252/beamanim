@@ -1,0 +1,53 @@
+# Builds the starter project (what `beamanim init` makes) at full quality and
+# publishes its presenter to GitHub Pages as a live demo.
+name: Demo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+            texlive-fonts-recommended texlive-lang-english \
+            dvisvgm ffmpeg poppler-utils libcairo2-dev libpango1.0-dev pkg-config
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install .
+      - name: Build the example deck
+        run: |
+          beamanim init demo
+          cd demo
+          beamanim build
+          beamanim check
+          cp build/deck.pdf build/present/deck.pdf
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: demo/build/present
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
